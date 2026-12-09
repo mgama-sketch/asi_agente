@@ -232,11 +232,11 @@ def comando_metricas(_args) -> None:
 
 
 def comando_demo(args) -> None:
-    """Demostración sin API: evalúa los perfiles de ejemplo con los dos juegos de parámetros."""
+    """Demostración sin API: evalúa los perfiles con dos juegos de parámetros."""
     perfiles = cargar_perfiles(RUTA_PERFILES)
     juegos = {
-        "parametros.json (umbrales sin configurar)": RUTA_PARAMETROS,
-        "parametros_ejemplo.json (umbrales de ejemplo)": DIR_DATOS / "parametros_ejemplo.json",
+        "parametros.json (umbrales documentados)": RUTA_PARAMETROS,
+        "parametros_ejemplo.json (escenario más exigente)": DIR_DATOS / "parametros_ejemplo.json",
     }
     for titulo, ruta_parametros in juegos.items():
         motor = construir_motor(parametros=ruta_parametros)
@@ -252,9 +252,12 @@ def comando_demo(args) -> None:
                 if r.estado in {"aplicada", "alternativa"} and r.conclusion
             ]
             no_evaluables = [r.id for r in resultado.reglas if r.estado == "no_configurada"]
+            sin_datos = [r.id for r in resultado.reglas if r.estado == "datos_faltantes"]
             linea = f"  {nombre:32} -> {', '.join(decisiones) if decisiones else 'sin decisión'}"
             if no_evaluables:
                 linea += f" · no evaluable: {', '.join(no_evaluables)}"
+            if sin_datos and not decisiones:
+                linea += f" · faltan datos: {', '.join(sin_datos)}"
             print(linea)
 
 

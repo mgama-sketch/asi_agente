@@ -39,12 +39,22 @@ def aplanar(datos: dict, prefijo: str = "") -> dict[str, Any]:
 
 
 def preparar_hechos(datos: dict) -> dict:
-    """Aplana el perfil y calcula el porcentaje de créditos si es posible."""
+    """Aplana el perfil y calcula porcentajes de créditos si es posible."""
     hechos = aplanar(datos)
     aprobados = hechos.get("creditos.aprobados")
     totales = hechos.get("creditos.totales")
     if "creditos.pct_aprobados" not in hechos and aprobados and totales:
         hechos["creditos.pct_aprobados"] = round(100 * float(aprobados) / float(totales), 1)
+    profesionales = hechos.get("creditos.profesionales_aprobados")
+    profesionales_totales = hechos.get("creditos.profesionales_totales")
+    if (
+        "creditos.pct_profesional" not in hechos
+        and profesionales
+        and profesionales_totales
+    ):
+        hechos["creditos.pct_profesional"] = round(
+            100 * float(profesionales) / float(profesionales_totales), 1
+        )
     return hechos
 
 
@@ -267,7 +277,12 @@ class MotorExperto:
         # Lo decisivo manda: un False explícito no se tapa con un dato faltante.
         if any(c.resultado is False for c in evaluadas):
             return evaluadas, "no_cumple"
-        if any(c.resultado is None and c.origen == "parametro" for c in evaluadas):
+        # Sólo es "no configurada" si el parámetro no tiene valor. Si el
+        # parámetro existe pero falta el hecho, es "datos_faltantes".
+        if any(
+            c.resultado is None and c.origen == "parametro" and c.esperado is None
+            for c in evaluadas
+        ):
             return evaluadas, "no_configurada"
         if any(c.resultado is None for c in evaluadas):
             return evaluadas, "datos_faltantes"
@@ -297,6 +312,22 @@ class MotorExperto:
                 condiciones_cuando, estado_cuando = self._evaluar_condiciones(
                     regla["cuando"], actuales
                 )
+                # Los disparadores definen si la regla es pertinente: si no se
+                # conocen, la regla no aplica (no se le piden datos al usuario
+                # por reglas de otro trámite). Los datos faltantes se reportan
+                # sólo en las condiciones necesarias (`requiere`).
+                if estado_cuando == "datos_faltantes":
+                    estado_cuando = "no_aplica"
+                if estado_cuando == "no_aplica":
+                    evaluadas[regla["id"]] = EvaluacionRegla(
+                        id=regla["id"],
+                        nombre=regla["nombre"],
+                        prioridad=int(regla.get("prioridad", 0)),
+                        estado="no_aplica",
+                        condiciones=condiciones_cuando,
+                        fuente=regla.get("fuente"),
+                    )
+                    continue
                 if estado_cuando in {"datos_faltantes", "no_configurada"}:
                     evaluadas[regla["id"]] = EvaluacionRegla(
                         id=regla["id"],
@@ -311,13 +342,15 @@ class MotorExperto:
                         c.campo
                         for c in condiciones_cuando
                         if c.resultado is None
-                        and c.origen == "hecho"
+                        and c.actual is None
                         and c.campo not in self.campos_derivados
                     )
                     no_configuradas.update(
                         (c.parametro or c.campo)
                         for c in condiciones_cuando
-                        if c.resultado is None and c.origen == "parametro"
+                        if c.resultado is None
+                        and c.origen == "parametro"
+                        and c.esperado is None
                     )
                     continue
                 if estado_cuando == "no_cumple":
@@ -350,13 +383,15 @@ class MotorExperto:
                         c.campo
                         for c in condiciones_requiere
                         if c.resultado is None
-                        and c.origen == "hecho"
+                        and c.actual is None
                         and c.campo not in self.campos_derivados
                     )
                     no_configuradas.update(
                         (c.parametro or c.campo)
                         for c in condiciones_requiere
-                        if c.resultado is None and c.origen == "parametro"
+                        if c.resultado is None
+                        and c.origen == "parametro"
+                        and c.esperado is None
                     )
                     continue
 

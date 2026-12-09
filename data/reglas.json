@@ -116,33 +116,33 @@
     },
     {
       "id": "R-PRA-01",
-      "nombre": "Porcentaje mínimo de créditos para práctica",
+      "nombre": "Créditos del componente profesional para la práctica (77 %)",
       "prioridad": 70,
-      "descripcion": "La práctica requiere un porcentaje mínimo de créditos aprobados. El porcentaje es un parámetro institucional que debe fijarse en parametros.json.",
+      "descripcion": "La Práctica Profesional exige haber aprobado 63 créditos del componente profesional, equivalentes al 77 % de los 82 créditos de ese componente (prerrequisito C de la malla). El umbral es configurable en parametros.json.",
       "cuando": [
         { "campo": "solicitud.tipo", "op": "==", "valor": "practica" }
       ],
       "requiere": [
         {
-          "campo": "creditos.pct_aprobados",
+          "campo": "creditos.profesionales_aprobados",
           "op": ">=",
-          "parametro": "practica.pct_min"
+          "parametro": "practica.creditos_profesionales_min"
         }
       ],
       "entonces": {
         "campo": "practica.habilitada",
         "valor": true,
-        "mensaje": "El estudiante cumple el porcentaje de créditos exigido para la práctica."
+        "mensaje": "El estudiante cumple los 63 créditos (77 %) del componente profesional exigidos para la práctica."
       },
       "alternativa": {
         "campo": "practica.habilitada",
         "valor": false,
-        "mensaje": "El estudiante no alcanza el porcentaje de créditos exigido para la práctica."
+        "mensaje": "El estudiante no alcanza los 63 créditos (77 %) del componente profesional exigidos para la práctica."
       },
       "fuente": {
-        "archivo": "estatuto_estudiantil.pdf",
-        "localizador": "requisitos de práctica",
-        "cita": "El umbral debe tomarse del reglamento de práctica vigente; no se fija en este corpus."
+        "archivo": "MallaCurricularAcuerdo05del2023.pdf",
+        "localizador": "p. 1, semestre X, prerrequisito C de Práctica",
+        "cita": "Haber aprobado 63 (77 %) créditos exigidos en el componente profesional."
       }
     },
     {

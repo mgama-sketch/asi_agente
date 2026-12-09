@@ -35,10 +35,9 @@ class PruebasDefinicion(unittest.TestCase):
             self.assertTrue(fuente.get("archivo"), regla["id"])
             self.assertTrue(fuente.get("localizador"), regla["id"])
 
-    def test_parametros_pendientes(self):
+    def test_parametros_documentados(self):
         pendientes = parametros_pendientes(construir_motor().parametros)
-        self.assertEqual(pendientes, ["practica.pct_min"])
-        self.assertNotIn("cancelacion.minimo_creditos", pendientes)
+        self.assertEqual(pendientes, [])
 
     def test_parametros_ejemplo_completos(self):
         motor = construir_motor(parametros=PARAMETROS_EJEMPLO)
@@ -61,26 +60,31 @@ class PruebasPerfiles(unittest.TestCase):
         motor = motor or self.motor_ejemplo
         return motor.evaluar(preparar_hechos(self.perfiles[nombre]["hechos"]))
 
-    def test_porcentaje_calculado(self):
+    def test_porcentajes_calculados(self):
         hechos = preparar_hechos(self.perfiles["practica_ok"]["hechos"])
         self.assertAlmostEqual(hechos["creditos.pct_aprobados"], 71.9, places=1)
+        self.assertAlmostEqual(hechos["creditos.pct_profesional"], 85.4, places=1)
 
     def test_practica_habilitada(self):
-        resultado = self._evaluar("practica_ok")
+        resultado = self._evaluar("practica_ok", self.motor_real)
         self.assertTrue(resultado.conclusiones["practica.habilitada"])
         self.assertTrue(resultado.conclusiones["practica.puede_inscribir"])
 
     def test_practica_sin_creditos(self):
-        resultado = self._evaluar("practica_sin_creditos")
+        resultado = self._evaluar("practica_sin_creditos", self.motor_real)
         self.assertFalse(resultado.conclusiones["practica.habilitada"])
         self.assertNotIn("practica.puede_inscribir", resultado.conclusiones)
 
-    def test_practica_umbral_no_configurado(self):
-        resultado = self._evaluar("practica_ok", self.motor_real)
+    def test_practica_sin_desglose_pide_datos(self):
+        resultado = self._evaluar("practica_sin_desglose", self.motor_real)
         self.assertNotIn("practica.habilitada", resultado.conclusiones)
         estados = {r.id: r.estado for r in resultado.reglas}
-        self.assertEqual(estados["R-PRA-01"], "no_configurada")
-        self.assertIn("practica.pct_min", resultado.explicacion)
+        self.assertEqual(estados["R-PRA-01"], "datos_faltantes")
+        self.assertIn("creditos.profesionales_aprobados", resultado.explicacion)
+
+    def test_practica_umbral_configurable(self):
+        resultado = self._evaluar("practica_ok", self.motor_ejemplo)
+        self.assertFalse(resultado.conclusiones["practica.habilitada"])
 
     def test_cancelacion_no_procede(self):
         resultado = self._evaluar("cancelacion_post50")

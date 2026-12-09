@@ -121,9 +121,12 @@ asi_agente/
 │   ├── evaluacion_manual.csv       # rúbrica diligenciada a mano
 │   ├── revision_respuestas.md      # revisión respuesta por respuesta
 │   ├── metricas_evaluacion.md      # resumen generado por `metricas`
+│   ├── evaluacion_experta.md/.csv  # decisiones de los 8 perfiles (sin API)
 │   └── figuras/                    # figuras del informe
 ├── scripts/crear_notebook.py       # genera Agente_ASI.ipynb
-├── scripts/generar_guion_docx.py   # convierte el guion a DOCX
+├── scripts/generar_guion_docx.py   # convierte guion o informe a DOCX
+├── scripts/evaluar_experto.py      # evalúa los perfiles sin API
+├── informe/Informe_Agente_ASI.*    # documento de análisis y diseño
 ├── informe/Guion_Agente_ASI.*      # guion de sustentación (MD, DOCX y PDF)
 ├── requirements.txt
 ├── .env.example                    # plantilla; el .env real nunca se sube
@@ -164,10 +167,11 @@ No hay claves escritas en el notebook ni en el código.
 |---|---|
 | `python -m src.main ingesta` | Carga el corpus y escribe `resultados/ingesta.json` |
 | `python -m src.main indexar --configs R0,R1,R2` | Construye los índices vectoriales |
-| `python -m src.main reglas` | Lista las 8 reglas con su fuente y los umbrales pendientes |
-| `python -m src.main demo` | Evalúa los 7 perfiles con y sin umbrales configurados (sin API) |
+| `python -m src.main reglas` | Lista las 8 reglas con su fuente y los umbrales configurados |
+| `python -m src.main demo` | Evalúa los 8 perfiles con los dos juegos de parámetros (sin API) |
 | `python -m src.main experto --perfil practica_ok` | Aplica las reglas a un perfil y muestra la traza |
-| `python -m src.main experto --perfil practica_ok --parametros data/parametros_ejemplo.json` | Igual, con umbrales de ejemplo |
+| `python -m src.main experto --perfil practica_ok --parametros data/parametros_ejemplo.json` | Igual, con un umbral de práctica más exigente |
+| `python scripts/evaluar_experto.py` | Genera `resultados/evaluacion_experta.md` (sin API) |
 | `python -m src.main consultar --pregunta "¿Puedo inscribir la práctica?" --perfil practica_ok` | Respuesta del agente (experto o RAG según la intención) |
 | `python -m src.main consultar --pregunta "¿Cuándo inicia el periodo 2026-2?"` | Respuesta documental con RAG |
 | `python -m src.main resumir --consulta "cancelación de asignaturas"` | Resumen automático con IA generativa |
@@ -177,9 +181,9 @@ No hay claves escritas en el notebook ni en el código.
 | `python -m src.main todo` | Ingesta + índices + evaluación |
 
 Los perfiles disponibles son: `practica_ok`, `practica_sin_creditos`,
-`cancelacion_post50`, `cancelacion_post50_aprobada`, `grado_ok`, `nota_baja` y
-`matricula_incompleta`. También puede pasar la ruta de un JSON propio con la
-clave `hechos`.
+`practica_sin_desglose`, `cancelacion_post50`, `cancelacion_post50_aprobada`,
+`grado_ok`, `nota_baja` y `matricula_incompleta`. También puede pasar la ruta de
+un JSON propio con la clave `hechos`.
 
 ---
 
@@ -193,7 +197,7 @@ clave `hechos`.
 | `R-EVAL-01` | Mínimo de 3 evaluaciones ordinarias por asignatura | `estatuto_estudiantil.pdf`, p. 6, Art. 27 |
 | `R-CAN-01` | Cancelación antes del 50 % del periodo: no exige Consejo | `estatuto_estudiantil.pdf`, p. 4, Art. 15 |
 | `R-CAN-02` | Cancelación desde el 50 %: exige Consejo y mínimo de créditos | `estatuto_estudiantil.pdf`, Arts. 10 y 15 |
-| `R-PRA-01` | Porcentaje mínimo de créditos para práctica | malla, prerrequisito C (63 créditos profesionales); el perfil no desglosa |
+| `R-PRA-01` | Créditos del componente profesional para la práctica (63 = 77 % de 82) | `MallaCurricularAcuerdo05del2023.pdf`, p. 1, prerrequisito C |
 | `R-PRA-02` | Matrícula vigente para inscribir la práctica | `estatuto_estudiantil.pdf`, Arts. 9 y 10 |
 | `R-GRA-01` | Requisitos de grado: créditos + requisitos adicionales | `estatuto_estudiantil.pdf`, p. 11, Art. 52 |
 | `R-MAT-01` | Matrícula inicial: documentos + pago + inscripción | `InstructivoMatriula.pdf`, p. 3; Estatuto, Art. 13 |
@@ -218,47 +222,56 @@ localizador y cita). El motor **valida** las reglas al cargarlas: identificadore
 - **Prioridad de estados:** un `False` explícito manda sobre un dato faltante;
   así el motor no oculta un incumplimiento por falta de otro dato.
 
-### 7.3 Política de umbrales: no inventar
+### 7.3 Política de umbrales: sólo lo documentado
 
-`data/parametros.json` contiene los umbrales institucionales:
+`data/parametros.json` contiene los umbrales institucionales, todos con fuente:
 
 ```json
 {
   "academico": { "nota_minima": 3.0, "evaluaciones_minimas": 3 },
-  "practica": { "pct_min": null },
+  "practica": {
+    "creditos_profesionales_min": 63,
+    "componente_profesional_total": 82
+  },
   "cancelacion": { "minimo_creditos": 10 },
   "grado": { "pct_min": 100 }
 }
 ```
 
-Un `null` significa **no configurado**. Cuando una regla depende de un `null`,
-el motor la marca como `no_configurada`, **no concluye** y el agente informa qué
-parámetro falta. El único `null` que queda es `practica.pct_min`: el corpus fija
-un prerrequisito de **63 créditos del componente profesional** para la asignatura
-Práctica Profesional (malla curricular), pero no un porcentaje sobre el total de
-créditos, que es el hecho que usa el perfil actual. Los valores `3.0`, `3`, `10`
-y `100` sí están respaldados por el Estatuto.
+| Parámetro | Valor | Fuente |
+|---|---|---|
+| `academico.nota_minima` | 3.0 | Estatuto, Art. 30 |
+| `academico.evaluaciones_minimas` | 3 | Estatuto, Art. 27 |
+| `practica.creditos_profesionales_min` | 63 (77 % de 82) | Malla, prerrequisito C de Práctica |
+| `cancelacion.minimo_creditos` | 10 | Estatuto, Art. 10 |
+| `grado.pct_min` | 100 % | Estatuto, Art. 52 |
 
-`data/parametros_ejemplo.json` fija `practica.pct_min = 70` **solo para
-demostrar** que el motor funciona cuando el reglamento aplicable define ese
-umbral. No es un valor institucional y el archivo lo advierte en su `_meta`.
+Un `null` significaría **no configurado**: el motor marcaría la regla como
+`no_configurada` y no concluiría. Hoy no hay ningún `null`, porque cada umbral
+está respaldado por un documento del corpus.
+
+`data/parametros_ejemplo.json` **no** contiene valores institucionales: sube el
+requisito de práctica a 74 créditos (90 % del componente) para demostrar que el
+motor es parametrizable. Cambiar ese archivo cambia la decisión sin tocar el
+código.
 
 ### 7.4 Demostración real (`python -m src.main demo`)
 
 ```
-=== parametros.json (umbrales sin configurar) ===
-Sin configurar: practica.pct_min
-  practica_ok                      -> sin decisión · no evaluable: R-PRA-01
-  practica_sin_creditos            -> sin decisión · no evaluable: R-PRA-01
+=== parametros.json (umbrales documentados) ===
+  practica_ok                      -> practica.habilitada=True, practica.puede_inscribir=True
+  practica_sin_creditos            -> practica.habilitada=False
+  practica_sin_desglose            -> sin decisión · faltan datos: R-PRA-01
   cancelacion_post50               -> cancelacion.procede=False
   cancelacion_post50_aprobada      -> cancelacion.procede=True
   grado_ok                         -> grado.habilitado=True
   nota_baja                        -> asignatura.evaluaciones_cumple=False, asignatura.aprobada=False
   matricula_incompleta             -> matricula.procede=False
 
-=== parametros_ejemplo.json (umbral de práctica hipotético) ===
-  practica_ok                      -> practica.habilitada=True, practica.puede_inscribir=True
+=== parametros_ejemplo.json (escenario más exigente) ===
+  practica_ok                      -> practica.habilitada=False
   practica_sin_creditos            -> practica.habilitada=False
+  practica_sin_desglose            -> sin decisión · faltan datos: R-PRA-01
   cancelacion_post50               -> cancelacion.procede=False
   cancelacion_post50_aprobada      -> cancelacion.procede=True
   grado_ok                         -> grado.habilitado=True
@@ -266,9 +279,10 @@ Sin configurar: practica.pct_min
   matricula_incompleta             -> matricula.procede=False
 ```
 
-Observe los dos regímenes: con los umbrales reales el sistema **se abstiene**
-solo en la práctica, porque el perfil no distingue créditos por componente; con
-el umbral hipotético de práctica decide y explica. Esa diferencia es deliberada.
+El caso `practica_sin_desglose` muestra la otra abstención honesta: si el perfil
+no trae los créditos del componente profesional, el motor no supone el dato y
+pide el desglose. La diferencia entre los dos juegos de parámetros es
+deliberada: el umbral es configurable, la decisión no está escrita en el código.
 
 ---
 
@@ -308,6 +322,12 @@ La evaluación de calidad de respuesta es **manual** (rúbrica de
 `resultados/evaluacion_manual.csv`); el detector automático de abstención y de
 citas es solo una ayuda reproducible, no un jurado.
 
+El **componente experto** se evalúa aparte, sin API, con
+`python scripts/evaluar_experto.py`: 8 perfiles × 8 reglas, **0 umbrales sin
+configurar**, **7 de 8 perfiles con al menos una decisión** y el octavo pidiendo
+el desglose de créditos. La tabla completa queda en
+`resultados/evaluacion_experta.md`.
+
 ---
 
 ## 9. Pruebas
@@ -316,21 +336,21 @@ citas es solo una ayuda reproducible, no un jurado.
 python -m unittest discover -s tests -t .
 ```
 
-28 pruebas, sin API ni red:
+29 pruebas, sin API ni red:
 
 - `tests/test_motor.py`: operadores, datos faltantes, encadenamiento,
   conflictos de prioridad, parámetros no configurados y validación de reglas.
 - `tests/test_reglas_institucionales.py`: estructura de las 8 reglas, fuentes
-  obligatorias, perfiles reales, porcentaje de créditos calculado y
-  comportamiento con umbrales configurados y sin configurar.
+  obligatorias, perfiles reales, porcentajes de créditos calculados, decisión
+  con umbrales documentados, umbral configurable y perfil sin desglose.
 
 ---
 
 ## 10. Limitaciones declaradas
 
-1. **Un umbral no está en el corpus** (`practica.pct_min`). El sistema se
-   abstiene; no lo inventa. La malla fija 63 créditos del componente
-   profesional, pero el perfil actual no distingue créditos por componente.
+1. **El perfil debe traer el desglose de créditos por componente.** Si sólo
+   informa créditos totales, `R-PRA-01` queda en `datos_faltantes` y el agente
+   pide el dato; no lo estima.
 2. **La calidad de respuesta se evalúa manualmente.** El protocolo tiene 9
    preguntas: es una muestra defendible, no un benchmark exhaustivo.
 3. **El corpus es finito.** Si una pregunta exige un documento que no está en
