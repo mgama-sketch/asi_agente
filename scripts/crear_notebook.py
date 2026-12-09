@@ -420,6 +420,7 @@ El protocolo tiene 9 preguntas: 3 documentales, 3 multicriterio y 3 sin respuest
 EJECUTAR_EVALUACION = False
 
 if EJECUTAR_EVALUACION:
+    from src.config import validar_configuracion
     from src.evaluacion import ejecutar_evaluacion, guardar_resultados
 
     validar_configuracion()
