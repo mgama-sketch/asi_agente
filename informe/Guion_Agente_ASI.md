@@ -208,12 +208,13 @@ configuraciones y no solo la mejor.»
 en `null`.
 
 **Salida esperada:** 8 reglas; al final,
-`Umbrales sin configurar: cancelacion.minimo_creditos, practica.pct_min`.
+`Umbrales sin configurar: practica.pct_min`.
 
-**Qué digo:** «Cada regla cita archivo y localizador. Las dos reglas que
-dependen de un umbral que el corpus no fija quedan marcadas: el sistema no
-inventa el porcentaje de créditos para práctica ni el mínimo de créditos para
-cancelar.»
+**Qué digo:** «Cada regla cita archivo y localizador. La única regla que queda
+pendiente es la de práctica: el corpus fija 63 créditos del componente
+profesional en la malla, pero el perfil actual no distingue créditos por
+componente, así que el sistema no supone ese dato. Las demás reglas sí deciden
+con umbrales documentados.»
 
 **Tabla de reglas (por si piden detalle):**
 
@@ -222,8 +223,8 @@ cancelar.»
 | R-NOTA-01 | Nota mínima aprobatoria | Estatuto, p. 7, Art. 30 |
 | R-EVAL-01 | Mínimo 3 evaluaciones ordinarias | Estatuto, p. 6, Art. 27 |
 | R-CAN-01 | Cancelación antes del 50 % | Estatuto, p. 4, Art. 15 |
-| R-CAN-02 | Cancelación desde el 50 % | Estatuto, p. 4, Art. 15 |
-| R-PRA-01 | % de créditos para práctica | umbral no fijado en el corpus |
+| R-CAN-02 | Cancelación desde el 50 % | Estatuto, Arts. 10 y 15 |
+| R-PRA-01 | % de créditos para práctica | Malla, prerrequisito C (63 créditos profesionales); el perfil no desglosa |
 | R-PRA-02 | Matrícula vigente para práctica | Estatuto, Arts. 9 y 10 |
 | R-GRA-01 | Requisitos de grado | Estatuto, p. 11, Art. 52 |
 | R-MAT-01 | Matrícula inicial | Instructivo, p. 3; Estatuto, Art. 13 |
@@ -238,11 +239,11 @@ cancelar.»
 
 ```
 === parametros.json (sin configurar) ===
-Sin configurar: cancelacion.minimo_creditos, practica.pct_min
+Sin configurar: practica.pct_min
   practica_ok                      -> sin decisión · no evaluable: R-PRA-01
   practica_sin_creditos            -> sin decisión · no evaluable: R-PRA-01
   cancelacion_post50               -> cancelacion.procede=False
-  cancelacion_post50_aprobada      -> sin decisión · no evaluable: R-CAN-02
+  cancelacion_post50_aprobada      -> cancelacion.procede=True
   grado_ok                         -> grado.habilitado=True
   nota_baja                        -> asignatura.evaluaciones_cumple=False, asignatura.aprobada=False
   matricula_incompleta             -> matricula.procede=False
@@ -258,14 +259,15 @@ Sin configurar: cancelacion.minimo_creditos, practica.pct_min
 ```
 
 **Qué digo:** «Este es el corazón del sistema experto y no usa el LLM. Con los
-umbrales reales, cuando falta un dato el sistema **se abstiene**. Con los
-umbrales de ejemplo, decide y explica. Los umbrales de ejemplo están marcados
-como hipotéticos en `data/parametros_ejemplo.json`; no son institucionales.»
+umbrales documentados, las reglas de cancelación, nota, grado y matrícula
+deciden; la práctica se abstiene porque el perfil no distingue créditos por
+componente. Con el umbral hipotético de práctica, también decide. El único valor
+hipotético está marcado en `data/parametros_ejemplo.json`.»
 
-**Si preguntan «¿por qué no pusiste 70 %?»:** «Porque el corpus no lo dice. Si
-lo invento, el sistema parece más útil pero deja de ser defendible. El
-reglamento de práctica es un documento que no está en el corpus; por eso el
-umbral queda como parámetro configurable.»
+**Si preguntan «¿por qué no pusiste 70 %?»:** «Porque el corpus no fija un 70 %
+del total. La malla fija 63 créditos del componente profesional (77 %) como
+prerrequisito de Práctica Profesional; el perfil actual no trae ese desglose, así
+que el sistema no lo supone. Si se agrega el dato, se configura el umbral.»
 
 ---
 
@@ -440,7 +442,8 @@ dice en lugar de inventarlo.»
 
 1. **6 documentos, 68 unidades, 74.163 caracteres, 38 páginas de PDF.**
 2. **80 fragmentos** con 400/60 (mediana 331) y **126** con 200/30 (mediana 173).
-3. **8 reglas** institucionales, todas con fuente; **2 umbrales** sin configurar.
+3. **8 reglas** institucionales, todas con fuente; **1 umbral** sin configurar
+   (el porcentaje de práctica).
 4. **7 perfiles** de demostración; el motor decide sin API.
 5. **28 pruebas** unitarias, todas pasan.
 6. **54 corridas** registradas (6 configuraciones × 9 preguntas). R2: **5/6**
@@ -482,12 +485,16 @@ dice en lugar de inventarlo.»
 4. **¿Qué pasa si falta un umbral?** La regla queda `no_configurada`; el
    sistema no concluye y dice qué parámetro falta.
 5. **¿De dónde salen los umbrales?** Del Estatuto (nota 3.0, 3 evaluaciones,
-   100 % de créditos para grado). Los que el corpus no fija quedan en `null`.
-6. **¿Por qué no inventaste el 70 %?** Porque no está en el corpus; inventarlo
-   haría que el sistema pareciera correcto sin serlo.
-7. **¿Qué es `parametros_ejemplo.json`?** Un juego hipotético para demostrar el
-   motor cuando el reglamento aplicable define los umbrales. Está marcado como
-   no institucional.
+   10 créditos mínimos de cancelación, 100 % de créditos para grado) y de la
+   malla (63 créditos del componente profesional para práctica). El único `null`
+   es el porcentaje de práctica sobre el total, porque el perfil no distingue
+   créditos por componente.
+6. **¿Por qué no inventaste el 70 %?** Porque el corpus no fija un 70 % del
+   total. La malla fija 63 créditos del componente profesional (77 %); sin ese
+   desglose en el perfil, el sistema no supone el dato.
+7. **¿Qué es `parametros_ejemplo.json`?** Un juego de demostración que fija el
+   porcentaje de práctica en 70 % para mostrar el motor cuando el umbral existe.
+   El resto de valores son los documentados y el archivo lo advierte.
 8. **¿Cómo se evita la alucinación?** Prompt restringido, citas obligatorias,
    frase exacta de abstención, temperatura 0 y evaluación manual.
 9. **¿Cómo se comprueba una cita?** Cada `[F#]` se mapea a un fragmento con

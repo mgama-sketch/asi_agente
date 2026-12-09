@@ -37,8 +37,8 @@ class PruebasDefinicion(unittest.TestCase):
 
     def test_parametros_pendientes(self):
         pendientes = parametros_pendientes(construir_motor().parametros)
-        self.assertIn("practica.pct_min", pendientes)
-        self.assertIn("cancelacion.minimo_creditos", pendientes)
+        self.assertEqual(pendientes, ["practica.pct_min"])
+        self.assertNotIn("cancelacion.minimo_creditos", pendientes)
 
     def test_parametros_ejemplo_completos(self):
         motor = construir_motor(parametros=PARAMETROS_EJEMPLO)
@@ -90,9 +90,11 @@ class PruebasPerfiles(unittest.TestCase):
         resultado = self._evaluar("cancelacion_post50_aprobada")
         self.assertTrue(resultado.conclusiones["cancelacion.procede"])
 
-    def test_cancelacion_umbral_no_configurado(self):
+    def test_cancelacion_minimo_documentado(self):
         resultado = self._evaluar("cancelacion_post50_aprobada", self.motor_real)
-        self.assertNotIn("cancelacion.procede", resultado.conclusiones)
+        self.assertTrue(resultado.conclusiones["cancelacion.procede"])
+        resultado = self._evaluar("cancelacion_post50", self.motor_real)
+        self.assertFalse(resultado.conclusiones["cancelacion.procede"])
 
     def test_nota_baja(self):
         resultado = self._evaluar("nota_baja")

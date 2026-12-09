@@ -183,8 +183,8 @@ clave `hechos`.
 | `R-NOTA-01` | Nota mínima aprobatoria (escala 0.0–5.0) | `estatuto_estudiantil.pdf`, p. 7, Art. 30 |
 | `R-EVAL-01` | Mínimo de 3 evaluaciones ordinarias por asignatura | `estatuto_estudiantil.pdf`, p. 6, Art. 27 |
 | `R-CAN-01` | Cancelación antes del 50 % del periodo: no exige Consejo | `estatuto_estudiantil.pdf`, p. 4, Art. 15 |
-| `R-CAN-02` | Cancelación desde el 50 %: exige Consejo y mínimo de créditos | `estatuto_estudiantil.pdf`, p. 4, Art. 15 |
-| `R-PRA-01` | Porcentaje mínimo de créditos para práctica | umbral **no fijado** en el corpus |
+| `R-CAN-02` | Cancelación desde el 50 %: exige Consejo y mínimo de créditos | `estatuto_estudiantil.pdf`, Arts. 10 y 15 |
+| `R-PRA-01` | Porcentaje mínimo de créditos para práctica | malla, prerrequisito C (63 créditos profesionales); el perfil no desglosa |
 | `R-PRA-02` | Matrícula vigente para inscribir la práctica | `estatuto_estudiantil.pdf`, Arts. 9 y 10 |
 | `R-GRA-01` | Requisitos de grado: créditos + requisitos adicionales | `estatuto_estudiantil.pdf`, p. 11, Art. 52 |
 | `R-MAT-01` | Matrícula inicial: documentos + pago + inscripción | `InstructivoMatriula.pdf`, p. 3; Estatuto, Art. 13 |
@@ -217,35 +217,37 @@ localizador y cita). El motor **valida** las reglas al cargarlas: identificadore
 {
   "academico": { "nota_minima": 3.0, "evaluaciones_minimas": 3 },
   "practica": { "pct_min": null },
-  "cancelacion": { "minimo_creditos": null },
+  "cancelacion": { "minimo_creditos": 10 },
   "grado": { "pct_min": 100 }
 }
 ```
 
 Un `null` significa **no configurado**. Cuando una regla depende de un `null`,
 el motor la marca como `no_configurada`, **no concluye** y el agente informa qué
-parámetro falta. Los valores `3.0`, `3` y `100` sí están respaldados por el
-Estatuto; los dos `null` no aparecen en el corpus y por eso no se rellenan.
+parámetro falta. El único `null` que queda es `practica.pct_min`: el corpus fija
+un prerrequisito de **63 créditos del componente profesional** para la asignatura
+Práctica Profesional (malla curricular), pero no un porcentaje sobre el total de
+créditos, que es el hecho que usa el perfil actual. Los valores `3.0`, `3`, `10`
+y `100` sí están respaldados por el Estatuto.
 
-`data/parametros_ejemplo.json` fija `practica.pct_min = 70` y
-`cancelacion.minimo_creditos = 10` **solo para demostrar** que el motor funciona
-cuando el reglamento aplicable define los umbrales. No son valores
-institucionales y el archivo lo advierte en su campo `_meta`.
+`data/parametros_ejemplo.json` fija `practica.pct_min = 70` **solo para
+demostrar** que el motor funciona cuando el reglamento aplicable define ese
+umbral. No es un valor institucional y el archivo lo advierte en su `_meta`.
 
 ### 7.4 Demostración real (`python -m src.main demo`)
 
 ```
 === parametros.json (umbrales sin configurar) ===
-Sin configurar: cancelacion.minimo_creditos, practica.pct_min
+Sin configurar: practica.pct_min
   practica_ok                      -> sin decisión · no evaluable: R-PRA-01
   practica_sin_creditos            -> sin decisión · no evaluable: R-PRA-01
   cancelacion_post50               -> cancelacion.procede=False
-  cancelacion_post50_aprobada      -> sin decisión · no evaluable: R-CAN-02
+  cancelacion_post50_aprobada      -> cancelacion.procede=True
   grado_ok                         -> grado.habilitado=True
   nota_baja                        -> asignatura.evaluaciones_cumple=False, asignatura.aprobada=False
   matricula_incompleta             -> matricula.procede=False
 
-=== parametros_ejemplo.json (umbrales de ejemplo) ===
+=== parametros_ejemplo.json (umbral de práctica hipotético) ===
   practica_ok                      -> practica.habilitada=True, practica.puede_inscribir=True
   practica_sin_creditos            -> practica.habilitada=False
   cancelacion_post50               -> cancelacion.procede=False
@@ -256,8 +258,8 @@ Sin configurar: cancelacion.minimo_creditos, practica.pct_min
 ```
 
 Observe los dos regímenes: con los umbrales reales el sistema **se abstiene**
-cuando no puede decidir; con los de ejemplo decide y explica. Esa diferencia es
-deliberada.
+solo en la práctica, porque el perfil no distingue créditos por componente; con
+el umbral hipotético de práctica decide y explica. Esa diferencia es deliberada.
 
 ---
 
@@ -317,8 +319,9 @@ python -m unittest discover -s tests -t .
 
 ## 10. Limitaciones declaradas
 
-1. **Dos umbrales no están en el corpus** (`practica.pct_min` y
-   `cancelacion.minimo_creditos`). El sistema se abstiene; no los inventa.
+1. **Un umbral no está en el corpus** (`practica.pct_min`). El sistema se
+   abstiene; no lo inventa. La malla fija 63 créditos del componente
+   profesional, pero el perfil actual no distingue créditos por componente.
 2. **La calidad de respuesta se evalúa manualmente.** El protocolo tiene 9
    preguntas: es una muestra defendible, no un benchmark exhaustivo.
 3. **El corpus es finito.** Si una pregunta exige un documento que no está en

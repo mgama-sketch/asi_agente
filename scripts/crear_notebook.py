@@ -227,8 +227,8 @@ print("\\nUmbrales sin configurar:", parametros_pendientes(motor_real.parametros
         """
 ## 7. Demostración sin API: dos regímenes de parámetros
 
-- Con `parametros.json`, los umbrales que el corpus no fija quedan en `null`: el motor **no decide** y lo informa.
-- Con `parametros_ejemplo.json`, se fijan umbrales hipotéticos para demostrar que el motor decide cuando el reglamento aplicable los define.
+- Con `parametros.json`, las reglas con umbral documentado deciden; la práctica queda en `null` porque el perfil no distingue créditos por componente, y el motor **no decide** y lo informa.
+- Con `parametros_ejemplo.json`, se fija un porcentaje hipotético de práctica para demostrar que el motor decide cuando el umbral existe.
 
 Esta diferencia es deliberada: el sistema no inventa normas.
 """

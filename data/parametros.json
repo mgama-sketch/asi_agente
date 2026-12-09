@@ -11,7 +11,7 @@
     "pct_min": null
   },
   "cancelacion": {
-    "minimo_creditos": null
+    "minimo_creditos": 10
   },
   "grado": {
     "pct_min": 100

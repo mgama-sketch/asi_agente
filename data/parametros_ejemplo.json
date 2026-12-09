@@ -1,7 +1,7 @@
 {
   "_meta": {
-    "nota": "PARÁMETROS DE EJEMPLO, no institucionales. Sirven para demostrar el motor cuando el reglamento aplicable fija los umbrales. En producción deben reemplazarse por los valores oficiales.",
-    "origen": "valores hipotéticos para la demostración"
+    "nota": "Juego de demostración. nota_minima, evaluaciones_minimas, minimo_creditos y grado.pct_min están respaldados por el Estatuto. practica.pct_min es hipotético y NO institucional: el corpus no fija un porcentaje de créditos totales para la práctica.",
+    "origen": "valores del Estatuto + un umbral hipotético para mostrar el motor"
   },
   "academico": {
     "nota_minima": 3.0,
