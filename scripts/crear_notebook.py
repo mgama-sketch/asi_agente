@@ -124,7 +124,7 @@ print("Clave configurada:", bool(os.getenv("OPENROUTER_API_KEY")))
         """
 ## 2. Corpus documental
 
-Se cargan los seis documentos de `data/documentos_fuente/`: cinco PDF y un archivo Markdown de preguntas frecuentes. La carga conserva página o sección para poder citar.
+Se cargan los seis documentos de `data/documentos_fuente/`: cinco PDF y un DOCX de preguntas frecuentes (guardado con extensión `.md`; el cargador detecta el formato por los bytes de cabecera, no por la extensión). La carga conserva página o sección para poder citar.
 """
     ),
     codigo(

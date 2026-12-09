@@ -91,7 +91,7 @@ Este proyecto construye un **agente conversacional** que:
 ```
 asi_agente/
 ├── data/
-│   ├── documentos_fuente/          # corpus: 5 PDF + 1 Markdown
+│   ├── documentos_fuente/          # corpus: 5 PDF + 1 DOCX (con extensión .md)
 │   ├── reglas.json                 # 8 reglas + 3 procedimientos, cada uno con fuente
 │   ├── parametros.json             # umbrales institucionales (null = no configurado)
 │   ├── parametros_ejemplo.json     # umbrales hipotéticos SOLO para demostración
@@ -261,8 +261,10 @@ deliberada.
 
 ## 8. RAG y evaluación
 
-- **Corpus:** 6 documentos (5 PDF + 1 Markdown) del programa de Administración
-  de Sistemas Informáticos.
+- **Corpus:** 6 documentos (5 PDF + 1 DOCX de preguntas frecuentes) del programa
+  de Administración de Sistemas Informáticos. El DOCX está guardado con
+  extensión `.md`, pero el cargador detecta el formato por los bytes de cabecera,
+  no por la extensión.
 - **Fragmentación:** 400/60 tokens para R0 y R2; 200/30 para R1, con metadatos
   de archivo, página o sección.
 - **Índice:** FAISS con embeddings multilingües
