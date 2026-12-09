@@ -1,0 +1,19 @@
+{
+  "_meta": {
+    "nota": "PARÁMETROS DE EJEMPLO, no institucionales. Sirven para demostrar el motor cuando el reglamento aplicable fija los umbrales. En producción deben reemplazarse por los valores oficiales.",
+    "origen": "valores hipotéticos para la demostración"
+  },
+  "academico": {
+    "nota_minima": 3.0,
+    "evaluaciones_minimas": 3
+  },
+  "practica": {
+    "pct_min": 70
+  },
+  "cancelacion": {
+    "minimo_creditos": 10
+  },
+  "grado": {
+    "pct_min": 100
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "_meta": {
+    "nota": "Umbrales institucionales. Un valor null significa NO CONFIGURADO: el motor se niega a evaluar la regla y el agente lo informa. No se rellenan valores por suposición.",
+    "como_configurar": "Copie este archivo, fije los valores con el reglamento vigente y pase la ruta con --parametros."
+  },
+  "academico": {
+    "nota_minima": 3.0,
+    "evaluaciones_minimas": 3
+  },
+  "practica": {
+    "pct_min": null
+  },
+  "cancelacion": {
+    "minimo_creditos": null
+  },
+  "grado": {
+    "pct_min": 100
+  }
+}
