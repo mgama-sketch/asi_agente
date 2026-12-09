@@ -114,6 +114,8 @@ asi_agente/
 ├── tests/                          # 28 pruebas unitarias sin API
 ├── resultados/                     # índices, corridas, tablas y figuras (generados)
 ├── scripts/crear_notebook.py       # genera Agente_ASI.ipynb
+├── scripts/generar_guion_docx.py   # convierte el guion a DOCX
+├── informe/Guion_Agente_ASI.*      # guion de sustentación (MD, DOCX y PDF)
 ├── requirements.txt
 ├── .env.example                    # plantilla; el .env real nunca se sube
 └── README.md
@@ -349,3 +351,22 @@ python -m unittest discover -s tests -t .
    qué falta y por qué no puede decidir.
 3. La evaluación es reproducible y honesta: R2 mejora la cobertura y las citas,
    pero el sistema aún falla en 2 de 6 preguntas corregibles y eso se reporta.
+
+---
+
+## 13. Material de sustentación
+
+- `Agente_ASI.ipynb`: cuaderno ejecutable con la demostración completa (38
+  celdas, 19 de código).
+- `informe/Guion_Agente_ASI.md`: guion celda por celda con salidas esperadas,
+  los seis números clave, 30 preguntas probables del profesor y plan B.
+- `informe/Guion_Agente_ASI.docx` y `informe/Guion_Agente_ASI.pdf`: la misma
+  guía en formato de entrega.
+- `informe/` puede alojar el informe final del proyecto.
+
+Para regenerar la guía en DOCX:
+
+```bash
+python scripts/generar_guion_docx.py
+```
+
