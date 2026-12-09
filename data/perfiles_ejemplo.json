@@ -2,18 +2,18 @@
   "descripcion": "Perfiles de demostración para el agente. Cada perfil es un conjunto de hechos; el motor decide con reglas, no con el LLM.",
   "perfiles": {
     "practica_ok": {
-      "descripcion": "Estudiante de séptimo semestre con 120 de 170 créditos y matrícula vigente.",
+      "descripcion": "Estudiante de séptimo semestre con 120 de 167 créditos y matrícula vigente.",
       "hechos": {
         "solicitud": { "tipo": "practica" },
-        "creditos": { "aprobados": 120, "totales": 170 },
+        "creditos": { "aprobados": 120, "totales": 167 },
         "estudiante": { "matriculado": true }
       }
     },
     "practica_sin_creditos": {
-      "descripcion": "Estudiante con 40 de 170 créditos: no alcanza el porcentaje de práctica.",
+      "descripcion": "Estudiante con 40 de 167 créditos: no alcanza el porcentaje de práctica.",
       "hechos": {
         "solicitud": { "tipo": "practica" },
-        "creditos": { "aprobados": 40, "totales": 170 },
+        "creditos": { "aprobados": 40, "totales": 167 },
         "estudiante": { "matriculado": true }
       }
     },
@@ -37,7 +37,7 @@
       "descripcion": "Estudiante con todos los créditos y requisitos adicionales cumplidos.",
       "hechos": {
         "solicitud": { "tipo": "grado" },
-        "creditos": { "aprobados": 170, "totales": 170 },
+        "creditos": { "aprobados": 167, "totales": 167 },
         "requisitos": { "adicionales": true }
       }
     },

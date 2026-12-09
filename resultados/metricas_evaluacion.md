@@ -1,6 +1,6 @@
 # Métricas de evaluación
 
-Generado: 2026-12-09 17:29
+Generado: 2026-12-09 17:43
 
 Corridas registradas: **54**. Evaluación manual disponible: **sí**.
 

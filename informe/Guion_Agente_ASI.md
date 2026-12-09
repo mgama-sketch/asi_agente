@@ -312,8 +312,8 @@ que los cumple.»
 con dos fuentes.
 
 **Qué digo:** «El LLM no participa en esta decisión. El motor aplicó R-PRA-01
-(70 % de 170 = 70.6 % de créditos) y R-PRA-02 (matrícula vigente). La respuesta
-incluye la fuente de cada regla.»
+(120 de 167 = 71.9 % de créditos con el umbral hipotético de 70 %) y R-PRA-02
+(matrícula vigente). La respuesta incluye la fuente de cada regla.»
 
 **Si preguntan «¿y si el estudiante miente?»:** «El sistema decide con los
 datos que recibe; la verificación contra el sistema académico es un paso

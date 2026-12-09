@@ -63,7 +63,7 @@ class PruebasPerfiles(unittest.TestCase):
 
     def test_porcentaje_calculado(self):
         hechos = preparar_hechos(self.perfiles["practica_ok"]["hechos"])
-        self.assertAlmostEqual(hechos["creditos.pct_aprobados"], 70.6, places=1)
+        self.assertAlmostEqual(hechos["creditos.pct_aprobados"], 71.9, places=1)
 
     def test_practica_habilitada(self):
         resultado = self._evaluar("practica_ok")

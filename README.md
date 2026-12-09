@@ -109,10 +109,19 @@ asi_agente/
 │   ├── recuperacion.py             # búsqueda densa e híbrida + contexto
 │   ├── generacion_respuestas.py    # LLM, citas, abstención y resumen
 │   ├── evaluacion.py               # protocolo, rúbrica y métricas
+│   ├── experimentos.py             # comparaciones E1/E2 de la evaluación
 │   ├── figuras.py                  # figuras del informe
 │   └── main.py                     # interfaz de línea de comandos
 ├── tests/                          # 28 pruebas unitarias sin API
-├── resultados/                     # índices, corridas, tablas y figuras (generados)
+├── resultados/
+│   ├── ingesta.json                # estadísticas reales del corpus
+│   ├── corridas.jsonl / .csv       # 54 corridas registradas
+│   ├── tabla_resultados.csv        # respuesta por pregunta y configuración
+│   ├── resumen_configuraciones.csv # tabla de métricas por configuración
+│   ├── evaluacion_manual.csv       # rúbrica diligenciada a mano
+│   ├── revision_respuestas.md      # revisión respuesta por respuesta
+│   ├── metricas_evaluacion.md      # resumen generado por `metricas`
+│   └── figuras/                    # figuras del informe
 ├── scripts/crear_notebook.py       # genera Agente_ASI.ipynb
 ├── scripts/generar_guion_docx.py   # convierte el guion a DOCX
 ├── informe/Guion_Agente_ASI.*      # guion de sustentación (MD, DOCX y PDF)
